@@ -1,0 +1,17 @@
+:root { color-scheme: dark; }
+body {
+  background:
+    radial-gradient(1200px 800px at 20% -10%, #1a1a33 0%, #0b0b10 60%),
+    radial-gradient(1000px 600px at 120% 120%, #1b243f 0%, #0b0b10 70%);
+}
+.label { font-size:12px; margin-bottom:4px; color:#cbd5e1; }
+
+/* Range inputs (thumb only) */
+input[type="range"] { -webkit-appearance: none; appearance: none; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width:16px; height:16px;
+  border-radius:50%; cursor:pointer; background:#8b5cf6;
+}
+input[type="range"]::-moz-range-thumb {
+  width:16px; height:16px; border-radius:50%; cursor:pointer; background:#8b5cf6; border:0;
+}

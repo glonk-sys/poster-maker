@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Poster Creator — Canvas Renderer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="text-slate-100">
+  <div class="max-w-[1200px] mx-auto p-6 grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-6 items-start">
+    <!-- SIDEBAR -->
+    <div class="rounded-xl border border-white/10 bg-white/[.05] p-4 space-y-5">
+      <div class="text-slate-300 font-semibold">Source</div>
+      <div class="flex gap-2">
+        <input id="inpLink" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2 outline-none focus:ring-2 focus:ring-violet-500" placeholder="Spotify / SoundCloud / YouTube / YouTube Music link" />
+        <button id="btnLoad" class="px-3 py-2 rounded-md font-semibold bg-violet-500 hover:bg-violet-600">Load</button>
+      </div>
+      <div class="text-xs text-slate-400 -mt-1">We’ll fetch cover + title from the link. You can also upload or paste an image URL.</div>
+      <div id="status" class="text-xs text-slate-400">Ready.</div>
+
+      <div class="text-slate-300 font-semibold pt-2">Artwork</div>
+      <input id="inpFile" type="file" accept="image/*" class="block w-full text-sm text-slate-400
+        file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold
+        file:bg-violet-500 file:text-white hover:file:bg-violet-600" />
+      <div class="label">…or paste an image URL</div>
+      <div class="flex gap-2">
+        <input id="inpImgUrl" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2" placeholder="https://…jpg / png" />
+        <button id="btnSetImg" class="px-3 py-2 rounded-md font-semibold bg-violet-500 hover:bg-violet-600">Use</button>
+      </div>
+      <label class="flex items-center gap-2 text-xs mt-1">
+        <input id="chkProxy" type="checkbox" class="w-4 h-4 accent-violet-500" checked />
+        <span>Use CORS-safe image proxy (recommended)</span>
+      </label>
+
+      <div class="text-slate-300 font-semibold pt-2">Design</div>
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="label">Poster Size</div>
+            <select id="selSize" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2">
+              <option value="Web">Web (1600×2000)</option>
+              <option value="A4">A4 (2480×3508)</option>
+              <option value="A3">A3 (3508×4961)</option>
+              <option value="Square">Square (3000×3000)</option>
+            </select>
+          </div>
+          <div>
+            <div class="label">Layout</div>
+            <select id="selLayout" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2">
+              <option value="vinyl">Vinyl Square</option>
+              <option value="stripe">Center Stripe</option>
+              <option value="grid">Grid Repeats</option>
+              <option value="full-bleed">Full Bleed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="label">Cover Size: <span id="lblCoverScale">100</span>%</div>
+            <input id="rngCoverScale" type="range" min="30" max="140" step="1" value="100" class="w-full accent-violet-500" />
+          </div>
+          <div>
+            <div class="label">Corner Radius: <span id="lblRadius">24</span> px</div>
+            <input id="rngRadius" type="range" min="0" max="80" step="2" value="24" class="w-full accent-violet-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <label class="flex items-center justify-between">
+            <span>White Border</span>
+            <input id="chkBleed" type="checkbox" class="w-5 h-5 accent-violet-500" checked />
+          </label>
+          <div>
+            <div class="label">Border Width: <span id="lblBorder">16</span> px</div>
+            <input id="rngBorder" type="range" min="0" max="96" step="2" value="16" class="w-full accent-violet-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="label">Text Color</div>
+            <input id="inpTextColor" type="color" value="#ffffff" class="h-9 w-full rounded border border-white/10 bg-white/10" />
+          </div>
+          <div>
+            <div class="label">Accent Color</div>
+            <input id="inpAccent" type="color" value="#7c3aed" class="h-9 w-full rounded border border-white/10 bg-white/10" />
+          </div>
+        </div>
+
+        <div>
+          <div class="label">Font</div>
+          <select id="selFont" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2">
+            <option value="Inter, ui-sans-serif, system-ui">Inter (Default)</option>
+            <option value="Arial Black, Arial, sans-serif">Arial Black</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif">Impact</option>
+            <option value="'Courier New', Courier, monospace">Courier</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="label">Title Size: <span id="lblTitleSize">72</span> px</div>
+            <input id="rngTitle" type="range" min="28" max="120" step="1" value="72" class="w-full accent-violet-500" />
+          </div>
+          <div>
+            <div class="label">Artist Size: <span id="lblArtistSize">28</span> px</div>
+            <input id="rngArtist" type="range" min="16" max="64" step="1" value="28" class="w-full accent-violet-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="label">Text Align</div>
+            <select id="selAlign" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2">
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
+          </div>
+          <div>
+            <div class="label">Letter Spacing</div>
+            <input id="rngTrack" type="range" min="-5" max="10" step="0.5" value="-2" class="w-full accent-violet-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center justify-between text-xs">
+            <span>Show QR</span>
+            <input id="chkQR" type="checkbox" class="w-5 h-5 accent-violet-500" checked />
+          </label>
+          <div>
+            <div class="label">QR Size</div>
+            <input id="rngQR" type="range" min="64" max="256" step="8" value="112" class="w-full accent-violet-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 space-y-2">
+        <div class="text-xs text-slate-300">Text Overrides</div>
+        <input id="inpTitle" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2" placeholder="Title" />
+        <input id="inpArtist" class="w-full rounded-md bg-white/10 border border-white/10 px-3 py-2" placeholder="Artist" />
+      </div>
+
+      <div class="pt-4 flex gap-2">
+        <button id="btnExport" class="w-full px-3 py-2 rounded-md font-semibold bg-emerald-500 hover:bg-emerald-600">Export PNG</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="w-full overflow-auto rounded-xl border border-white/10 bg-black/30 p-6">
+      <canvas id="posterCanvas" class="w-full h-auto block rounded-xl shadow-2xl"></canvas>
+      <div class="text-xs text-slate-400 mt-3">Preview is the actual poster rendered via canvas (scaled to fit). Export downloads this canvas.</div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
